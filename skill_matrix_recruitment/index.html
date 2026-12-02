@@ -1,8 +1,4 @@
-<!doctype html>
-<html lang="uk">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Скіл-матриця кандидатів</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -121,8 +117,7 @@ body{margin:0}
 img{max-width:100%}
 [hidden]{display:none!important}
 </style>
-</head>
-<body>
+
 
 <div class="wrap">
   <div class="top">
@@ -201,7 +196,7 @@ img{max-width:100%}
     'Знання суміжних розділів':'Суміжні розділи',
     'Якість графічної подачі проекту':'Графічна подача',
     'Розділ ГП та урбаністика':'ГП та урбаністика',
-    '5D RENDER / MAX / AI та ін.':'5D/Render/AI',
+    '5D RENDER / MAX / AI та ін.':'D5/Render/AI',
     'Indesign/Illustrator':'InDesign/Illustrator',
     'Вдкритість у спілкуванні':'Відкритість',
     'Відкритість у спілкуванні':'Відкритість',
@@ -210,6 +205,9 @@ img{max-width:100%}
     'Навички самопрезентації':'Самопрезентація',
     'Вмотивованість та зацікавленість':'Мотивація'
   };
+  // Skill names are matched loosely, so a renamed question in the form (e.g. "5D" → "D5", extra spaces, apostrophes) still finds its description.
+  const skey = s => String(s == null ? '' : s).toLowerCase().replace(/\bd5\b/g, '5d').replace(/[^a-z0-9а-яіїєґ]+/g, '');
+  const pick = (map, name) => { const k = skey(name); for (const n in map) if (skey(n) === k) return map[n]; return undefined; };
   const SOFTWARE = ['Revit','AutoCAD','Sketchup','5D RENDER / MAX / AI та ін.','Indesign/Illustrator','Photoshop'];
   const STAGE = {'концепція':'Концепт','ескізний проект':'ЕП','проект':'П','робоча документація':'РД'};
   const LEVELS = ['не працював','працював під супервізією','працював самостійно','керував процесами та командою'];
@@ -331,7 +329,7 @@ img{max-width:100%}
     const out = [];
     keys.forEach(k => {
       const r = R.get(k) || null, h = Hh.get(k) || null;
-      const score = name => { if (!h) return null; const s = h.skills.find(x => key(x.name) === key(name)); return s && !isNaN(s.v) ? s.v : null; };
+      const score = name => { if (!h) return null; const s = h.skills.find(x => skey(x.name) === skey(name)); return s && !isNaN(s.v) ? s.v : null; };
       const claim = (grp, x) => {
         const links = LINK[x.item] || [];
         let best = null, bestName = links[0] || '';
@@ -381,7 +379,7 @@ img{max-width:100%}
     return { bs, i };
   }
   function bandRows(det, name, v){
-    const d = DESC[name]; if (!d) return;
+    const d = pick(DESC, name); if (!d) return;
     const b = band(d, isNaN(v) || v === null ? 0 : v);
     b.bs.forEach((x, j) => { const row = el('div', 'band' + (j === b.i ? ' on' : '')); row.append(el('span', 'rg', x.lo + '–' + x.hi), el('span', 'tx', x.txt)); det.appendChild(row); });
   }
@@ -431,7 +429,7 @@ img{max-width:100%}
       const ss = section('Soft skills · шкала 1–7 · натисніть на оцінку', 'tiles');
       c.r.soft.forEach(s => {
         const L = norm(s.label);
-        hook(tile(ss, SHORT[L] || L, s.v, 7), ss, 'soft:' + L, det => {
+        hook(tile(ss, pick(SHORT, L) || L, s.v, 7), ss, 'soft:' + L, det => {
           head(det, L, isNaN(s.v) ? '—' : s.v + ' /7', cls7(s.v));
           const sc = el('div', 'scale'); sc.style.gridTemplateColumns = 'repeat(7,minmax(0,1fr))';
           for (let i = 1; i <= 7; i++) sc.appendChild(el('span', i === s.v ? 'on' : '', String(i)));
@@ -473,14 +471,14 @@ img{max-width:100%}
     const ph2 = el('div', 'ph'); ph2.append(el('span', 'num', '2'), document.createTextNode('Самооцінка кандидата'), el('small', '', c.h ? 'форма HARD SKILLS MATRIX, ' + c.h.tsText : 'ще не пройдена'));
     p2.appendChild(ph2);
     if (c.h) {
-      const groups = [['Програми', c.h.skills.filter(s => SOFTWARE.some(n => key(n) === key(s.name)))], ['Компетенції', c.h.skills.filter(s => !SOFTWARE.some(n => key(n) === key(s.name)))]];
+      const groups = [['Програми', c.h.skills.filter(s => SOFTWARE.some(n => skey(n) === skey(s.name)))], ['Компетенції', c.h.skills.filter(s => !SOFTWARE.some(n => skey(n) === skey(s.name)))]];
       const hs = section('Hard skills · шкала 1–10 · натисніть на оцінку, щоб побачити опис рівня', 'tiles');
       groups.forEach(([g, list]) => list.forEach(s => {
         const nm = norm(s.name);
-        const hits = c.claims.filter(x => x.bad && key(x.skill) === key(nm)).map(x => x.item);
-        hook(tile(hs, SHORT[nm] || nm, s.v, 10, hits.length > 0), hs, 'hd:' + nm, det => {
+        const hits = c.claims.filter(x => x.bad && skey(x.skill) === skey(nm)).map(x => x.item);
+        hook(tile(hs, pick(SHORT, nm) || nm, s.v, 10, hits.length > 0), hs, 'hd:' + nm, det => {
           head(det, nm, isNaN(s.v) ? '—' : s.v + ' /10', cls10(s.v));
-          if (DESC[nm]) bandRows(det, nm, s.v); else det.appendChild(el('div', 'sub', 'У формі немає опису рівнів для цієї навички.'));
+          if (pick(DESC, nm)) bandRows(det, nm, s.v); else det.appendChild(el('div', 'sub', 'У формі немає опису рівнів для цієї навички.'));
           if (hits.length) det.appendChild(el('div', 'alert', '⚠ Рекрутер позначив «самостійно»: ' + hits.join(', ')));
           det.appendChild(el('div', 'sub', 'Підсвічено рівень, у який потрапляє самооцінка. Описи рівнів взято з форми самооцінки.'));
         });
@@ -715,5 +713,5 @@ img{max-width:100%}
 })();
 </script>
 
-</body>
-</html>
+
+</body></html>
