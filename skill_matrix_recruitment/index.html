@@ -291,14 +291,16 @@ img{max-width:100%}
 
   function readRec(tbl){
     const H = tbl.headers, idx = re => H.findIndex(h => re.test(h));
-    const iTs = 0, iName = idx(/ПІБ/i), iCom = idx(/Коментар/i), iStr = idx(/Сильні сторони/i), iTyp = idx(/Типологія/i);
-    const iWant = idx(/не стикався/i), iDiff = idx(/труднощі/i);
+    const iTs = 0, iName = idx(/ПІБ/i), iCom = idx(/Коментар/i), iStr = idx(/Сильні сторони/i), iTyp = idx(/Типолог/i);
+    const iWant = idx(/не стикал|хотів би/i), iDiff = idx(/труднощ/i);
     if (iName < 0) throw new Error('У таблиці рекрутерів немає колонки «ПІБ кандидата».');
     const softEnd = iCom > -1 ? iCom : (iStr > -1 ? iStr : iName + 7);
     const softI = []; for (let i = iName + 1; i < softEnd; i++) softI.push(i);
     const strI = []; if (iStr > -1) for (let i = iStr; i < (iTyp > -1 ? iTyp : iStr + 1); i++) strI.push(i);
     const grid = re => H.map((h, i) => { const m = h.match(re); return m ? { i, item: norm(m[1]).toLowerCase() } : null; }).filter(Boolean);
-    const stI = grid(/стаді\S*.*\[(.+?)\s*\]\s*$/i), tkI = grid(/задач.*\[(.+?)\s*\]\s*$/i);
+    // Grid questions end in [item]. Wording of the question may change in the form, so: mentions a stage → stage, anything else → task.
+    const allI = grid(/\[(.+?)\s*\]\s*$/);
+    const stI = allI.filter(x => /стаді/i.test(H[x.i])), tkI = allI.filter(x => !/стаді/i.test(H[x.i]));
     return tbl.rows.map(r => {
       const g = i => norm(r[i]);
       const strengths = [...new Set(strI.map(g).filter(Boolean))].join('; ');
