@@ -2721,6 +2721,7 @@ function App() {
   const [srcUrl, setSrcUrl] = useState(saved && saved.srcUrl || "");
   const [dataManual, setDataManual] = useState(saved ? !!saved.manual : false);
   const [copied, setCopied] = useState(false);
+  const [inclComments, setInclComments] = useState(true);
   const [savedAt, setSavedAt] = useState(saved ? "restored" : "");
   const [excludeList, setExcludeList] = useState(saved && saved.excludeList || []);
   const [excludeInput, setExcludeInput] = useState("");
@@ -2948,9 +2949,9 @@ function App() {
         if (withMoney) row2 += "<td>" + uah(r.diff) + "</td><td>" + Math.round(r.readiness_pct) + "%</td><td>" + Math.round(r.payment_pct) + "%</td>";else row2 += "<td>" + Math.round(r.readiness_pct) + "%</td>";
         row2 += "<td><b>" + r.wsjf.toFixed(1) + "</b></td><td>" + repEsc(r.blocker || "—") + "</td></tr>";
         var _nh = fmtNote(r.notes);
-        if (_nh) row2 += "<tr class='noterow'><td colspan='" + (withMoney ? 11 : 9) + "'>📝 " + _nh + "</td></tr>";
+        if (inclComments && _nh) row2 += "<tr class='noterow'><td colspan='" + (withMoney ? 11 : 9) + "'>📝 " + _nh + "</td></tr>";
         var _rs = r.resource && String(r.resource).trim() && String(r.resource).trim() !== "—" ? repEsc(String(r.resource).trim()) : "";
-        if (_rs) row2 += "<tr class='resrow'><td colspan='" + (withMoney ? 11 : 9) + "'>🔧 Запит на ресурс: " + _rs + "</td></tr>";
+        if (inclComments && _rs) row2 += "<tr class='resrow'><td colspan='" + (withMoney ? 11 : 9) + "'>🔧 Запит на ресурс: " + _rs + "</td></tr>";
         body += row2;
       });
       body += "</tbody></table>";
@@ -3195,9 +3196,30 @@ function App() {
   }, "\uD83D\uDEA7 ", blockerCount, " \u0431\u043B\u043E\u043A\u0435\u0440(\u0456\u0432) \u0432 \u0422\u041E\u041F\u0456")), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
-      gap: 6
+      gap: 6,
+      alignItems: "center"
     }
-  }, /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("label", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 4,
+      fontSize: 10.5,
+      color: C.muted,
+      cursor: "pointer",
+      userSelect: "none"
+    },
+    title: "Додавати у PDF примітки та запити на ресурс під кожним проектом"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: inclComments,
+    onChange: function (e) {
+      setInclComments(e.target.checked);
+    },
+    style: {
+      cursor: "pointer"
+    }
+  }), "📝 коментарі"), /*#__PURE__*/React.createElement("button", {
     onClick: function () {
       handleTopPrint(true);
     },
