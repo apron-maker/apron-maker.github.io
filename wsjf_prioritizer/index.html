@@ -2871,12 +2871,14 @@ function App() {
   const processed = useMemo(function () {
     if (!data) return {
       active: [],
+      needData: [],
       zaaktuv: [],
       ochikuv: [],
       vidmova: [],
       skipped: []
     };
     const active = [],
+      needData = [],
       zaaktuv = [],
       ochikuv = [],
       vidmova = [],
@@ -2884,13 +2886,17 @@ function App() {
     for (let i = 0; i < data.length; i++) {
       const row = data[i];
       const cls = classifyRow(row, excludeList);
-      if (cls === "active") active.push(row);else if (cls === "zaaktuv") zaaktuv.push(row);else if (cls === "ochikuv") ochikuv.push(row);else if (cls === "vidmova") vidmova.push(row);else skipped.push(row);
+      if (cls === "active") { if (row.wsjf > 0) active.push(row);else needData.push(row); } else if (cls === "zaaktuv") zaaktuv.push(row);else if (cls === "ochikuv") ochikuv.push(row);else if (cls === "vidmova") vidmova.push(row);else skipped.push(row);
     }
     active.sort(function (a, b) {
       return b.wsjf - a.wsjf;
     });
+    needData.sort(function (a, b) {
+      return String(a.project || "").localeCompare(String(b.project || ""));
+    });
     return {
       active,
+      needData,
       zaaktuv,
       ochikuv,
       vidmova,
@@ -2898,6 +2904,7 @@ function App() {
     };
   }, [data, excludeList]);
   const active = processed.active,
+    needData = processed.needData,
     zaaktuv = processed.zaaktuv,
     ochikuv = processed.ochikuv,
     vidmova = processed.vidmova,
@@ -3164,7 +3171,7 @@ function App() {
       width: "fit-content",
       flexWrap: "wrap"
     }
-  }, [["top", "📋 ТОП"], ["groups", "👥 Групи"], ["compare", "🔄 Порівняння"], ["settings", "⚙️ Налаштування"], ["excluded", "🗂 Виключені"]].map(function (pair) {
+  }, [["top", "📋 ТОП"], ["groups", "👥 Групи"], ["compare", "🔄 Порівняння"], ["needdata", "⚠ Потребують даних (" + needData.length + ")"], ["settings", "⚙️ Налаштування"], ["excluded", "🗂 Виключені"]].map(function (pair) {
     return /*#__PURE__*/React.createElement(TabBtn, {
       key: pair[0],
       label: pair[1],
@@ -3566,7 +3573,22 @@ function App() {
         lineHeight: 1
       }
     }, "\xD7"));
-  }))), tab === "excluded" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }))), (tab === "needdata") && React.createElement("div", null, React.createElement("div", {
+    style: { fontSize: 11, color: "#7A4F00", marginBottom: 10, padding: "8px 12px", background: "#FFF8E1", borderRadius: 8, border: "1px solid " + C.border }
+  }, "Активні проекти БЕЗ оцінки WSJF — ", React.createElement("strong", null, needData.length), ". Вони не йдуть у ТОП, бо в таблиці не заповнені потрібні поля. Заповни їх — і проект стане в рейтинг."),
+  needData.length === 0 && React.createElement("div", { style: { padding: "12px", color: C.muted, fontSize: 12 } }, "Усі активні проекти мають WSJF \u2014 нічого заповнювати."),
+  needData.filter(function (r) { return r.project; }).map(function (r, i) {
+    var miss = [];
+    if (!(r.revenue_plan > 0)) miss.push("виручка");
+    if (r._zap == null) miss.push("запас днів/дедлайн");
+    if (r._bal == null) miss.push("бал терміну");
+    if (!(r.payment_prob >= 1)) miss.push("ймов. оплати");
+    return React.createElement("div", { key: i, style: { display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", background: C.surface, borderRadius: 8, border: "1px solid " + C.border, marginBottom: 3 } },
+      React.createElement("div", { style: { flex: 1, minWidth: 0 } },
+        React.createElement("div", { style: { fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, r.project),
+        React.createElement("div", { style: { fontSize: 10, color: C.muted } }, [r.customer, r.pm, r.group, r.stage].filter(Boolean).join(" \u00B7 "))),
+      React.createElement("div", { style: { fontSize: 10, color: C.amber, minWidth: 240, textAlign: "right", fontWeight: 600 } }, miss.length ? "бракує: " + miss.join(", ") : "немає WSJF у таблиці"));
+  })), tab === "excluded" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 11,
       color: C.muted,
