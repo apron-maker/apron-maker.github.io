@@ -382,7 +382,7 @@ const C = {
   tier2: "#5046A6",
   tier3: "#4A5568"
 };
-const ACTIVE_STATUSES = ["Проавансовано", "В роботі", "Не почато"];
+const ACTIVE_STATUSES = ["Проавансовано", "В роботі"];
 const ZAAKTUV_STATUSES = ["Заактувати"];
 const VIDMOVA_STATUSES = ["Відмовились від проекту"];
 const OCHIKUV_STATUSES = ["Очікування оплат"];
@@ -447,7 +447,7 @@ function classifyRow(row, excludeList) {
   if (SKIP_STATUSES.some(s => status.includes(s.split("(")[0].trim()))) return "skip";
   if (status === "Завершено") return "skip";
   // Активний проєкт завжди лишається у пріоритетах — умова оплати впливає на гроші, а не на видимість
-  if (ACTIVE_STATUSES.includes(status)) return "active";
+  if (ACTIVE_STATUSES.includes(status) || ACTIVE_STATUSES.some(function (s) { return status.indexOf(s) >= 0; })) return "active";
   for (let i = 0; i < EXCLUDE_PAYMENT_KW.length; i++) if (payment.includes(EXCLUDE_PAYMENT_KW[i])) return "skip";
   for (let i = 0; i < EXCLUDE_NOTES_KW.length; i++) if (notes.includes(EXCLUDE_NOTES_KW[i])) return "skip";
   return "skip";
